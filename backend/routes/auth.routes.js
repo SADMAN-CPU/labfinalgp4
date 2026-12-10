@@ -6,17 +6,26 @@ const router = express.Router();
 const {
   register,
   login,
-  getMe
+  getMe,
+  forgotPassword,
+  resetPassword
 } = require("../controllers/auth.controller");
 
 const protect = require("../middleware/auth.middleware");
 
 
-// Public routes
+// F1: Public routes
 
 router.post("/register", register);
 
 router.post("/login", login);
+
+
+// F2: Password reset routes
+
+router.post("/forgot-password", forgotPassword);
+
+router.post("/reset-password/:token", resetPassword);
 
 
 // Protected route

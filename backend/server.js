@@ -51,9 +51,24 @@ const startServer = async () => {
 
     await connectDB();
 
-    const PORT = process.env.PORT || 5000;
+    const PORT = process.env.PORT || 5001;
 
-    app.listen(PORT, () => {
+    app.listen(PORT, (error) => {
+
+      if (error) {
+
+        console.error(
+          "Server startup failed:",
+          error.code === "EADDRINUSE"
+            ? `Port ${PORT} is already in use. Choose an available PORT in backend/.env and update VITE_API_URL in frontend/.env to match.`
+            : error.message
+        );
+
+        process.exit(1);
+
+        return;
+
+      }
 
       console.log(`Server running on port ${PORT}`);
 

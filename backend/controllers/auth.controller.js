@@ -1,4 +1,7 @@
 
+const generateResetToken = require("../utils/generateResetToken");
+const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
@@ -292,4 +295,141 @@ exports.getMe = async (req, res) => {
 
   });
 
+};
+
+// ======================================
+// F2: FORGOT PASSWORD
+// ======================================
+
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body || {};
+
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required"
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid email address"
+      });
+    }
+
+    const { resetToken, resetTokenHash } = generateResetToken();
+    const resetURL = new URL(
+      `/reset-password/${resetToken}`,
+      process.env.CLIENT_URL || "http://localhost:5173"
+    ).toString();
+
+    // Replacing the hash also invalidates any previously issued reset link.
+    // Updating only these fields avoids overwriting concurrent password changes.
+    const user = await User.findOneAndUpdate(
+      { email: normalizedEmail },
+      {
+        $set: {
+          resetPasswordTokenHash: resetTokenHash,
+          resetPasswordExpires: new Date(Date.now() + 15 * 60 * 1000)
+        }
+      }
+    );
+
+    if (user) {
+      // Local lab delivery: only the hash is stored, never the raw token.
+      // Replace this with email delivery before deploying to real users.
+      console.log(`PASSWORD RESET LINK (valid for 15 minutes)\n${resetURL}`);
+    }
+
+    // Identical status and body avoid revealing whether an address is registered.
+    return res.status(200).json({
+      success: true,
+      message: "If an account exists with that email, a password reset link has been generated."
+    });
+  } catch (error) {
+    console.error("Forgot Password Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while requesting password reset"
+    });
+  }
+};
+
+// ======================================
+// F2: RESET PASSWORD
+// ======================================
+
+exports.resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body || {};
+
+    if (typeof password !== "string" || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "New password is required"
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters"
+      });
+    }
+
+    if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset token"
+      });
+    }
+
+    const resetTokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    // Query updates do not run User.js's pre-save hook, so hash explicitly.
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // Consume the unexpired token and change the password in one atomic update.
+    // Concurrent requests using the same token cannot both succeed.
+    const user = await User.findOneAndUpdate(
+      {
+        resetPasswordTokenHash: resetTokenHash,
+        resetPasswordExpires: { $gt: new Date() }
+      },
+      {
+        $set: { password: passwordHash },
+        $unset: { resetPasswordTokenHash: 1, resetPasswordExpires: 1 },
+        $inc: { tokenVersion: 1 }
+      },
+      { runValidators: true }
+    );
+
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid or expired reset token"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset successful. Please login with your new password."
+    });
+  } catch (error) {
+    console.error("Reset Password Error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error while resetting password"
+    });
+  }
 };

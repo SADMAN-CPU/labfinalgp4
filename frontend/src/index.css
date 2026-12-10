@@ -97,3 +97,12 @@ body {
   margin: 15px 0;
   font-size: 14px;
 }
+
+.success-message {
+  background: #dcfce7;
+  color: #166534;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 15px 0;
+  font-size: 14px;
+}
