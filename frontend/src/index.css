@@ -106,3 +106,139 @@ body {
   margin: 15px 0;
   font-size: 14px;
 }
+
+/* F3 and F4 Ticket Pages */
+
+.ticket-page {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.ticket-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ticket-page a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.ticket-form,
+.ticket-detail-card {
+  background: #fff;
+  padding: 26px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.06);
+  margin-top: 20px;
+}
+
+.ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ticket-form label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.ticket-form input,
+.ticket-form textarea,
+.ticket-form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.ticket-form button {
+  background: #2563eb;
+  color: #fff;
+  border: 0;
+  border-radius: 7px;
+  padding: 13px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+.ticket-form button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.ticket-list {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.ticket-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 14px rgba(0,0,0,.06);
+}
+
+.ticket-card p,
+.ticket-detail-card p {
+  margin: 12px 0;
+}
+
+.ticket-card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.status-badge {
+  background: #e2e8f0;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.status-open {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-in-progress {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-closed {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.ticket-detail-card h1 {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .ticket-page {
+    margin: 16px auto;
+    padding: 14px;
+  }
+}
